@@ -19,19 +19,7 @@ services:
       - key: CSRF_TRUSTED_ORIGINS
         sync: false
       - key: DB_ENGINE
-        value: mysql
-      - key: DB_NAME
-        sync: false
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        value: "3306"
-      - key: DB_SSL_CA
-        sync: false
+        value: sqlite
 
   - type: web
     name: workmate-frontend
