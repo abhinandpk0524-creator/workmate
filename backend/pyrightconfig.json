@@ -1,0 +1,11 @@
+{
+  "venvPath": ".",
+  "venv": "my_env",
+  "extraPaths": [
+    "."
+  ],
+  "pythonVersion": "3.10",
+  "reportMissingImports": "none",
+  "reportAttributeAccessIssue": "none"
+}
+
