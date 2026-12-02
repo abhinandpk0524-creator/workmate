@@ -1,8 +1,56 @@
+import os
+from unittest.mock import patch
+
+from django.core.management import call_command, CommandError
 from django.test import TestCase
 from rest_framework.test import APIClient
 from rest_framework import status
 from accounts.models import CustomUser
 from workers.models import WorkerProfile
+
+
+class BootstrapAdminCommandTests(TestCase):
+    def test_creates_admin_and_does_not_reset_existing_admin_password(self):
+        env = {
+            "WORKMATE_ADMIN_EMAIL": "admin@gmail.com",
+            "WORKMATE_ADMIN_PASSWORD": "A-strong-generated-passphrase-42",
+        }
+
+        with patch.dict(os.environ, env):
+            call_command("bootstrap_admin")
+            admin = CustomUser.objects.get(email="admin@gmail.com")
+            self.assertTrue(admin.is_active)
+            self.assertTrue(admin.is_staff)
+            self.assertTrue(admin.is_superuser)
+            self.assertEqual(admin.role, "ADMIN")
+            self.assertTrue(admin.check_password(env["WORKMATE_ADMIN_PASSWORD"]))
+
+            admin.set_password("A-different-password-for-testing-43")
+            admin.save(update_fields=["password"])
+            call_command("bootstrap_admin")
+
+        admin.refresh_from_db()
+        self.assertTrue(admin.check_password("A-different-password-for-testing-43"))
+
+    def test_does_nothing_without_bootstrap_environment(self):
+        with patch.dict(
+            os.environ,
+            {"WORKMATE_ADMIN_EMAIL": "", "WORKMATE_ADMIN_PASSWORD": ""},
+        ):
+            call_command("bootstrap_admin")
+
+        self.assertFalse(CustomUser.objects.filter(email="admin@gmail.com").exists())
+
+    def test_requires_both_bootstrap_values(self):
+        with patch.dict(
+            os.environ,
+            {
+                "WORKMATE_ADMIN_EMAIL": "admin@gmail.com",
+                "WORKMATE_ADMIN_PASSWORD": "",
+            },
+        ):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin")
 
 
 class AccountsApiTests(TestCase):

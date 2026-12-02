@@ -6,7 +6,7 @@ services:
     rootDir: backend
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     preDeployCommand: python manage.py migrate --noinput
-    startCommand: gunicorn config.wsgi:application
+    startCommand: python manage.py migrate --noinput && python manage.py bootstrap_admin && gunicorn config.wsgi:application
     envVars:
       - key: DJANGO_DEBUG
         value: "False"
@@ -20,6 +20,10 @@ services:
         sync: false
       - key: DB_ENGINE
         value: sqlite
+      - key: WORKMATE_ADMIN_EMAIL
+        sync: false
+      - key: WORKMATE_ADMIN_PASSWORD
+        sync: false
 
   - type: web
     name: workmate-frontend
